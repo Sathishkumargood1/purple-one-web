@@ -1,0 +1,53 @@
+/* Dashboard: plain greeting, four summary cards, report tiles, recent bills. */
+.stats {
+  display: grid; gap: var(--sp-4);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.greeting { display: grid; gap: var(--sp-1); }
+.greeting h1 { font-size: var(--fs-xl); line-height: 1.2; }
+.greeting p { color: var(--c-text-muted); }
+.stat { display: grid; gap: var(--sp-3); padding: var(--sp-5); }
+.stat__top { min-height: 36px; display: flex; align-items: center; justify-content: space-between; color: var(--c-text-muted); font-size: var(--fs-sm); font-weight: 600; }
+.stat__icon {
+  display: grid; place-items: center;
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--c-primary-surface); color: var(--c-primary);
+}
+.stat__value { font-size: var(--fs-xl); font-weight: 700; color: var(--c-text); font-variant-numeric: tabular-nums; min-height: 2rem; }
+.stat__hint { font-size: var(--fs-sm); color: var(--c-text-muted); }
+.stat--positive .stat__value { color: var(--c-positive); }
+.stat--negative .stat__value { color: var(--c-negative); }
+
+.section-title { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.tile-groups { display: grid; gap: var(--sp-5); }
+.tiles { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.tile {
+  display: flex; align-items: center; gap: var(--sp-4);
+  min-height: 76px;
+  padding: var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  color: var(--c-text);
+  text-decoration: none;
+  transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease);
+}
+a.tile:hover { border-color: var(--c-primary-light); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.tile[aria-disabled="true"] { background: transparent; border-style: dashed; color: var(--c-text-muted); }
+.tile__icon {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: var(--c-primary-surface); color: var(--c-primary);
+}
+.tile[aria-disabled="true"] .tile__icon { background: var(--c-bg); color: var(--c-text-muted); }
+.tile__text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.tile__title { font-weight: 700; }
+.tile__desc { font-size: var(--fs-sm); color: var(--c-text-muted); }
+.tile__text .chip { width: fit-content; margin-top: var(--sp-1); }
+
+@media (max-width: 520px) {
+  .stat__value { font-size: var(--fs-lg); }
+  .tiles { grid-template-columns: 1fr; }
+}
