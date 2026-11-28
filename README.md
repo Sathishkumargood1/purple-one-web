@@ -33,6 +33,9 @@ All calls: `credentials: include`, header `X-PO-Web: 1`. Cookies are set by the 
 | `POST /api/v2/web/ping` | `204`, extends the 15 minute idle time (never the 8 hour limit) |
 | `POST /api/v2/web/logout` | `204`, refresh token revoked |
 | `GET /api/v2/enterprise/mandi/bills?limit=5` | existing endpoint, must accept the web token (read-only allow-list); keyset cursor in `X-Next-Cursor` |
+| `GET /api/v2/web/product-names?ids=a,b` | `{names:{productId: name}}`, own business only, at most 50 UUIDs; for old bills without a stored product name |
+| Existing GET endpoints used by the Phase 1 pages (read-only allow-list) | `mandi/bills`, `mandi/bills/{id}`, `mandi/ledger/balances`, `mandi/ledger/{party}`, `mandi/cashbook`, `mandi/expenses`, `mandi/pnl/daily`, `mandi/gst/summary` (needs `report.data_export`), `enterprise/business-profile` |
+| Phase 2 / 3 GET endpoints (read-only allow-list) | `mandi/books/day-book`, `books/trial-balance`, `books/balance-sheet`, `reports/item-pnl`, `reports/average-rates`, `reports/driver-bills`, `ageing`, `advances`, `payments`, `stock/open`, `enterprise/parties`, `products`, `vehicles`, `mandi/crates/inventory` |
 
 Money is always integer paise. Business type codes in `js/registry.js` are lower case; confirm them against the backend when the endpoints are built.
 

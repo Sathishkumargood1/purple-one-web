@@ -81,3 +81,21 @@ export function messageForError(error, fallback = S.errorServer) {
     default: return fallback;
   }
 }
+
+/**
+ * A failed load: say why in plain words and offer Try again. Resolves true when the person chose Try again.
+ * @param {unknown} error
+ * @returns {Promise<boolean>}
+ */
+export async function askRetry(error) {
+  const choice = await showDialog({
+    title: S.retryTitle,
+    message: messageForError(error),
+    tone: "error",
+    actions: [
+      { label: S.dialogCancel, value: "cancel" },
+      { label: S.dialogTryAgain, value: "retry", primary: true },
+    ],
+  }).result;
+  return choice === "retry";
+}

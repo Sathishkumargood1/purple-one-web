@@ -1,0 +1,88 @@
+/* Printed documents: the bill sheet (A4, 80 mm and 58 mm rolls) and the report pages.
+   On screen the sheet is a preview card; when printing, everything except the sheet is hidden.
+   Colors come from tokens.css only. */
+
+/* ---- Preview on screen ---- */
+.sheet {
+  margin: 0 auto;
+  padding: var(--sp-4);
+  background: var(--c-print-paper);
+  color: var(--c-print-ink);
+  border: 1px solid var(--c-border-strong);
+  box-shadow: var(--shadow-card);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.sheet--a4 { width: min(100%, var(--sheet-a4)); }
+.sheet--w80 { width: min(100%, var(--sheet-80)); font-size: var(--fs-xs); }
+.sheet--w58 { width: min(100%, var(--sheet-58)); font-size: var(--fs-xs); }
+
+.sheet__shop { text-align: center; display: grid; gap: 2px; padding-bottom: var(--sp-2); border-bottom: 1px solid var(--c-print-rule); }
+.sheet__shop-name { font-size: var(--fs-lg); font-weight: 800; }
+.sheet--w80 .sheet__shop-name, .sheet--w58 .sheet__shop-name { font-size: var(--fs-md); }
+.sheet__title { text-align: center; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: var(--sp-2) 0; }
+.sheet__meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2px var(--sp-4); padding-bottom: var(--sp-2); }
+.sheet--w80 .sheet__meta, .sheet--w58 .sheet__meta { grid-template-columns: 1fr; }
+.sheet__meta-row { display: flex; gap: var(--sp-2); }
+.sheet__meta-label { font-weight: 700; flex: none; }
+.sheet__mark {
+  text-align: center; font-weight: 800; letter-spacing: 0.12em;
+  border: 2px solid var(--c-print-ink); padding: 2px var(--sp-3);
+  width: fit-content; margin: var(--sp-2) auto;
+}
+.sheet__watermark {
+  position: absolute; inset: 40% 0 auto 0; text-align: center;
+  font-size: 3rem; font-weight: 900; letter-spacing: 0.2em;
+  color: var(--c-print-mark); transform: rotate(-18deg); pointer-events: none;
+}
+.sheet--w80 .sheet__watermark, .sheet--w58 .sheet__watermark { font-size: 1.6rem; }
+.sheet table { width: 100%; border-collapse: collapse; margin-top: var(--sp-2); }
+.sheet th, .sheet td { padding: 3px 4px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-print-rule); }
+.sheet th { font-weight: 800; border-top: 1px solid var(--c-print-rule); }
+.sheet .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sheet__block { margin-top: var(--sp-3); }
+.sheet__block h3 { font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.05em; }
+.sheet__sum { display: grid; gap: 2px; margin-top: var(--sp-2); margin-left: auto; width: min(100%, 320px); }
+.sheet__sum-row { display: flex; justify-content: space-between; gap: var(--sp-3); font-variant-numeric: tabular-nums; }
+.sheet__sum-row--total { font-weight: 800; font-size: var(--fs-md); border-top: 2px solid var(--c-print-ink); padding-top: 3px; }
+.sheet__words { margin-top: var(--sp-2); font-weight: 600; }
+.sheet__foot { margin-top: var(--sp-4); display: flex; justify-content: space-between; align-items: end; gap: var(--sp-4); }
+.sheet__sign { border-top: 1px solid var(--c-print-ink); padding-top: 2px; min-width: 40%; text-align: center; }
+.sheet__thanks { text-align: center; margin-top: var(--sp-3); font-weight: 700; }
+.print-only { display: none; }
+
+/* A report printed from a page (statement, cash book, P&L, GST) */
+.report-head { display: none; }
+
+/* ---- Printing ---- */
+@page { margin: 8mm; }
+@page a4 { size: A4; margin: 10mm; }
+@page w80 { size: 80mm 297mm; margin: 3mm; }
+@page w58 { size: 58mm 297mm; margin: 2mm; }
+
+@media print {
+  html, body { background: var(--c-print-paper); color: var(--c-print-ink); }
+  .sidebar, .topbar, .nav-backdrop, .skip-link, .no-print, .paged__more, .filters, dialog { display: none; }
+  .shell { display: block; min-height: 0; }
+  .main { padding: 0; }
+  .page { max-width: none; display: block; }
+  .card { border: 0; box-shadow: none; }
+  .print-only, .report-head { display: block; }
+  .report-head { margin-bottom: var(--sp-3); }
+  .report-head h1 { font-size: var(--fs-lg); }
+  .table-wrap { overflow: visible; }
+  .table th { background: transparent; color: var(--c-print-ink); border-bottom: 1px solid var(--c-print-ink); }
+  .table td { border-bottom: 1px solid var(--c-print-rule); white-space: normal; }
+  .table tbody tr:hover { background: transparent; }
+  .num-positive, .num-negative { color: var(--c-print-ink); }
+  .chip { border: 1px solid var(--c-print-ink); background: transparent; color: var(--c-print-ink); }
+
+  /* the bill sheet fills the page; the paper class decides the page size */
+  .sheet { border: 0; box-shadow: none; margin: 0; padding: 0; font-size: 10pt; }
+  .sheet--a4 { width: 100%; page: a4; }
+  .sheet--w80 { width: 100%; page: w80; font-size: 8pt; }
+  .sheet--w58 { width: 100%; page: w58; font-size: 7pt; }
+  .sheet tr { break-inside: avoid; }
+}

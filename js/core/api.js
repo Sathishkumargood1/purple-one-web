@@ -59,6 +59,8 @@ async function send(method, path, { query, signal, publicCall = false, body } = 
   if (!env.ok || !path.startsWith(API_PREFIX)) throw new ApiError("config");
 
   const url = new URL(path, env.apiBase);
+  // "../" in a path is resolved by URL(): check again AFTER that, so no value can walk out of /api/v2/.
+  if (!url.pathname.startsWith(API_PREFIX) || url.origin !== new URL(env.apiBase).origin) throw new ApiError("config");
   for (const [name, value] of Object.entries(query || {})) {
     if (value !== undefined && value !== "") url.searchParams.set(name, String(value));
   }

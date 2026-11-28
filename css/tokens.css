@@ -45,6 +45,11 @@
   --c-wash-1: rgba(255, 255, 255, 0.08);
   --c-wash-2: rgba(255, 255, 255, 0.14);
   --c-wash-3: rgba(255, 255, 255, 0.18);
+  /* Printed paper: plain black on white so every printer (also thermal) gets a clean copy */
+  --c-print-ink: #000000;
+  --c-print-paper: #FFFFFF;
+  --c-print-rule: #555555;
+  --c-print-mark: rgba(0, 0, 0, 0.14);
   --c-skeleton: #EEE4F6;
   --c-skeleton-shine: #F8F2FC;
 
@@ -80,5 +85,8 @@
   --sidebar-w: 264px;
   --topbar-h: 64px;
   --content-max: 1200px;
+  --sheet-a4: 190mm;
+  --sheet-80: 72mm;
+  --sheet-58: 48mm;
   --ease: 160ms ease-out;
 }

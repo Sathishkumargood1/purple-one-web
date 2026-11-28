@@ -48,3 +48,34 @@ export function textField({ id, label, type = "text", autocomplete, inputmode, m
   );
   return { element, input };
 }
+
+/**
+ * Labelled drop-down. options = [{value, label}]; the first one is selected at the start.
+ * @param {{id: string, label: string, options: {value: string, label: string}[], value?: string}} options
+ * @returns {{element: HTMLElement, input: HTMLSelectElement}}
+ */
+export function selectField({ id, label, options, value = "" }) {
+  const input = h("select", { id, name: id, class: "field__input" },
+    options.map((option) => h("option", { value: option.value, text: option.label })));
+  input.value = options.some((option) => option.value === value) ? value : options[0].value;
+  const element = h("div", { class: "field" },
+    h("label", { class: "field__label", for: id, text: label }),
+    h("div", { class: "field__control" }, input),
+  );
+  return { element, input };
+}
+
+/**
+ * Labelled date input (yyyy-mm-dd). An empty value means no date.
+ * @param {{id: string, label: string, value?: string}} options
+ * @returns {{element: HTMLElement, input: HTMLInputElement}}
+ */
+export function dateField({ id, label, value = "" }) {
+  const input = h("input", { id, name: id, type: "date", class: "field__input" });
+  input.value = value;
+  const element = h("div", { class: "field" },
+    h("label", { class: "field__label", for: id, text: label }),
+    h("div", { class: "field__control" }, input),
+  );
+  return { element, input };
+}

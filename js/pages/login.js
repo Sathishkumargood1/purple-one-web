@@ -164,7 +164,15 @@ export function mount(container, ctx) {
       } catch (error) {
         if (isAborted(error)) return;
         pinField.input.value = "";
+        const spent = error instanceof ApiError && ["auth", "locked", "pin_not_set", "forbidden", "blocked", "owner_only"].includes(error.kind);
         await alertDialog(error instanceof ApiError && error.kind === "auth" ? S.errorPin : messageForError(error));
+        if (spent) {
+          // The server spends the password step on every PIN attempt, so the next try starts again from step 1.
+          step = 1;
+          businesses = [];
+          render();
+          return;
+        }
         pinField.input.focus();
       } finally {
         setBusy(submit, false);

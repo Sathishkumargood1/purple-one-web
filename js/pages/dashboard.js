@@ -5,10 +5,11 @@ import { S } from "../core/strings.js";
 import * as api from "../core/api.js";
 import { ApiError } from "../core/api.js";
 import { showDialog } from "../core/dialog.js";
-import { formatDate, formatMoney } from "../core/format.js";
+import { formatDate } from "../core/format.js";
 import { SECTIONS, findScreen, visibleScreens } from "../registry.js";
 import { statCard } from "../components/statcard.js";
 import { dataTable } from "../components/datatable.js";
+import { billColumns } from "../components/billcells.js";
 
 const RECENT_BILLS = 5;
 
@@ -145,20 +146,6 @@ function billsTable(rows) {
     emptyTitle: S.recentEmpty,
     emptyHint: S.recentEmptyHint,
     rows,
-    columns: [
-      { key: "billNumber", label: S.colBillNo, strong: true, render: (bill) => bill.billNumber || S.noValue },
-      { key: "partyName", label: S.colParty, render: (bill) => bill.partyName || S.partyUnknown },
-      { key: "billType", label: S.colType, render: (bill) => S.billTypes[bill.billType] || S.billTypeOther },
-      { key: "totalPaise", label: S.colAmount, numeric: true, strong: true, render: (bill) => formatMoney(bill.totalPaise) },
-      { key: "createdAt", label: S.colDate, render: (bill) => formatDate(bill.createdAt) },
-      { key: "status", label: S.colStatus, render: statusChip },
-    ],
+    columns: billColumns(),
   });
-}
-
-function statusChip(bill) {
-  if (bill.cancelled) return h("span", { class: "chip chip--bad", text: S.statusCancelled });
-  if (bill.paymentIntent === "PAID") return h("span", { class: "chip chip--ok", text: S.statusPaid });
-  if (bill.paymentIntent === "PENDING") return h("span", { class: "chip chip--warn", text: S.statusPending });
-  return h("span", { class: "chip chip--neutral", text: S.statusCredit });
 }

@@ -157,6 +157,7 @@ class Handler(BaseHTTPRequestHandler):
                 if pending not in _pending:
                     return self._error(401)
                 known = {b["id"] for b in BUSINESSES}
+                _pending.discard(pending)   # the real server spends the password step on every PIN attempt
                 if body.get("businessId") not in known or body.get("pin") != DEMO_PIN:
                     _failed["count"] += 1
                     return self._error(403, "ACCOUNT_LOCKED") if _failed["count"] >= 5 else self._error(401)
