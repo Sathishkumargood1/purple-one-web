@@ -169,3 +169,12 @@ fieldset.field legend { padding: 0; margin-bottom: var(--sp-2); }
 .note-line { padding: var(--sp-3) var(--sp-5); color: var(--c-text-muted); font-size: var(--fs-sm); }
 .table .is-sub { color: var(--c-text-muted); font-size: var(--fs-sm); }
 .table tr.is-total td { font-weight: 700; background: var(--c-bg); }
+
+/* Expandable report rows (components/expandtable.js) */
+.tree-toggle { width: 28px; height: 28px; margin-right: var(--sp-2); border: 1px solid var(--c-border-strong); border-radius: 6px; background: var(--c-surface); color: var(--c-primary); font-weight: 700; cursor: pointer; }
+.tree-toggle:hover { background: var(--c-primary-surface); }
+.tree-l1 td:first-child { padding-left: var(--sp-6); }
+.tree-l2 td:first-child { padding-left: calc(var(--sp-6) * 2); }
+.tree-l1, .tree-l2 { font-size: var(--fs-sm); }
+.tree-tools { padding: var(--sp-3) var(--sp-5); }
+tr[hidden] { display: none; }

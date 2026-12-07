@@ -136,3 +136,13 @@ export function amountInWords(paise) {
   if (rest > 0) text += ` and ${wordsBelowThousand(rest)} ${S.paiseWord}`;
   return `${text} ${S.onlyWord}`;
 }
+
+/** Bags and kilograms are never added together: "5 bags", "120 kg" or "5 bags + 120 kg". */
+export function formatQty(bags, kg) {
+  const hasBags = Number.isSafeInteger(bags) && bags > 0;
+  const hasKg = Number.isFinite(kg) && kg > 0;
+  if (hasBags && hasKg) return S.qtyJoin(S.qtyBags(bags), S.qtyKg(formatWeight(kg)));
+  if (hasBags) return S.qtyBags(bags);
+  if (hasKg) return S.qtyKg(formatWeight(kg));
+  return "0";
+}

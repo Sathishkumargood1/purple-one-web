@@ -17,12 +17,13 @@ export function monthStart() {
 
 /**
  * mode "range" = From and To dates; "day" or "asof" = one date; "none" = no dates.
- * @param {{me: any, signal: AbortSignal, query: URLSearchParams, title: string, mode: "range"|"day"|"asof"|"none",
+ * filters = extra drop-downs or text fields ({element, input}) shown in the form; run() reads their values.
+ * @param {{me: any, signal: AbortSignal, query: URLSearchParams, title: string, mode: "range"|"day"|"asof"|"none", filters?: {element: HTMLElement, input: HTMLInputElement|HTMLSelectElement}[],
  *   run: (params: {from: string, to: string, day: string}) => Promise<any>,
  *   draw: (data: any, params: {from: string, to: string, day: string}) => (Node|null)[]}} options
  * @returns {HTMLElement}
  */
-export function reportPage({ me, signal, query, title, mode, run, draw }) {
+export function reportPage({ me, signal, query, title, mode, run, draw, filters = [] }) {
   const pick = (name, fallback) => (isIsoDay(query.get(name)) ? query.get(name) : fallback);
   const from = mode === "range" ? dateField({ id: "rp-from", label: S.filterFrom, value: pick("from", monthStart()) }) : null;
   const to = mode === "range" ? dateField({ id: "rp-to", label: S.filterTo, value: pick("to", isoDay()) }) : null;
@@ -33,8 +34,8 @@ export function reportPage({ me, signal, query, title, mode, run, draw }) {
   const printHead = h("div", {});
   let generation = 0;
 
-  const form = mode === "none" ? null : h("form", { class: "card filters no-print", novalidate: "", on: { submit: onSubmit } },
-    from?.element, to?.element, one?.element,
+  const form = mode === "none" && filters.length === 0 ? null : h("form", { class: "card filters no-print", novalidate: "", on: { submit: onSubmit } },
+    from?.element, to?.element, one?.element, filters.map((f) => f.element),
     h("div", { class: "filters__actions" }, h("button", { type: "submit", class: "btn btn--primary", text: S.filterApply })));
 
   const page = h("div", { class: "page" },

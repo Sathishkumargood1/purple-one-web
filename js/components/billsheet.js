@@ -1,6 +1,6 @@
 // Builds the printable bill (the same content the phone prints) from a stored bill snapshot.
-// Everything on the sheet was saved on the bill when it was made; only an old bill without a stored product name
-// uses the current product name, and a bill without a stored supplier uses the current shop profile.
+// Everything on the sheet was saved on the bill when it was made (bill.printInfo, GST snapshot); only an old bill
+// without those uses the current product names and shop profile.
 // A copy printed from the web is always marked "Duplicate". Text only, never markup.
 import { h } from "../core/dom.js";
 import { S, label } from "../core/strings.js";
@@ -20,15 +20,17 @@ export function buildBillSheet({ bill, shop, names, paper }) {
   const farmer = FARMER_TYPES.has(bill.billType);
   const customer = CUSTOMER_TYPES.has(bill.billType);
   const detail = bill.taxDetail || null;
+  const saved = bill.printInfo || null;
+  const printShop = saved?.shop ? savedShop(saved.shop) : shop;
   const supplier = detail?.supplierSnapshot || null;
   const buyer = detail?.buyerSnapshot || null;
   const hasTax = Boolean(bill.taxDocumentType || detail?.documentType);
-  const rows = lineRows(bill, names);
+  const rows = lineRows(bill, { ...names, ...(saved?.products || {}) });
   const wide = paper === "a4";
 
   const sheet = h("article", { class: `sheet sheet--${paper}`, "aria-label": S.billViewTitle },
     h("div", { class: "sheet__watermark", "aria-hidden": "true", text: bill.cancelled ? S.docCancelled : S.docDuplicate }),
-    shopHeader(supplier, shop),
+    shopHeader(supplier, printShop),
     h("p", { class: "sheet__title", text: titleOf(bill, hasTax, detail) }),
     marks(bill),
     metaBlock(bill, buyer, detail),
@@ -43,6 +45,14 @@ export function buildBillSheet({ bill, shop, names, paper }) {
       h("span", { class: "sheet__sign", text: S.docSignature })),
   );
   return sheet;
+}
+
+/** The shop saved on the bill, in the field names of the shop profile. */
+function savedShop(s) {
+  return {
+    shop_name: s.shopName, phone: s.phone, address_line1: s.addressLine1, address_line2: s.addressLine2,
+    district: s.district, state: s.state, pincode: s.pincode, gstin: s.gstin,
+  };
 }
 
 function titleOf(bill, hasTax, detail) {
@@ -106,6 +116,30 @@ function metaBlock(bill, buyer, detail) {
   );
 }
 
+/**
+ * One shown line per lot and rate (the saved bill keeps one line per sale). Lines are joined only when lot, rate, unit,
+ * grade, line type and GST rate / HSN match; different lots are never joined. Same rule as the Android app.
+ * @param {object[]} lines saved bill lines, in print order
+ * @returns {object[]} new objects; the input is not changed
+ */
+function mergeByLot(lines) {
+  const sums = ["bagCount", "weightKg", "grossPaise", "commissionPaise", "rentPaise", "sungamPaise", "amountPaise"];
+  const out = new Map();
+  lines.forEach((line, index) => {
+    const key = line.itemId ? JSON.stringify([line.itemId, line.productId, line.grade, line.rateUnit, line.ratePaise,
+      line.lineKind || "NORMAL", line.reasonCode, line.reasonText, line.godownName, line.taxRateBp, line.hsnSac]) : index;
+    const soFar = out.get(key);
+    if (!soFar) { out.set(key, { ...line }); return; }
+    for (const field of sums) {
+      if (typeof line[field] !== "number") continue;
+      const total = (typeof soFar[field] === "number" ? soFar[field] : 0) + line[field];
+      // Money and bags are integers; only the weight can have decimals (kept to grams).
+      soFar[field] = field === "weightKg" ? Math.round(total * 1000) / 1000 : total;
+    }
+  });
+  return [...out.values()];
+}
+
 /** One printable row per bill line; a crate rent bill has no lines, so it gets its one rent line. */
 function lineRows(bill, names) {
   const snapshot = Object.create(null);
@@ -119,7 +153,7 @@ function lineRows(bill, names) {
     out.push(plainRow(lost ? S.docLostCrate : S.docCrateRent, bill.totalPaise - (bill.taxAddedPaise || 0),
       bill.taxDetail?.summary?.[0]?.hsnSac));
   }
-  for (const line of bill.lines || []) {
+  for (const line of mergeByLot(bill.lines || [])) {
     const base = snapshot[line.auctionId] || names[line.productId] || S.itemFallback;
     const grade = String(line.grade || "").trim();
     let name = grade ? `${base} (${grade})` : base;
